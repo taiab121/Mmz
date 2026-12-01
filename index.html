@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Album của bé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#d9f1ff; --lane:#ffe27a; --track:#e0a800; --ink:#2b2a5c;
+  --accent:#ff6f91; --accent-ink:#ffffff; --soft:#ffffff; --shadow:rgba(43,42,92,.28);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15183a; --lane:#4b3fa0; --track:#ffd95e; --ink:#fff3c4;
+    --accent:#ff8fab; --accent-ink:#2b1230; --soft:#232866; --shadow:rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15183a; --lane:#4b3fa0; --track:#ffd95e; --ink:#fff3c4;
+  --accent:#ff8fab; --accent-ink:#2b1230; --soft:#232866; --shadow:rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  height:100%;margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  overflow:hidden;
+}
+.stage{
+  --lane-size:56px;
+  position:relative;
+  width:min(92vw,440px,calc(56vh * .75));
+  aspect-ratio:3/4;
+  background:var(--lane);
+  border-radius:30px;
+  box-shadow:0 14px 34px var(--shadow);
+}
+.track{
+  position:absolute;inset:calc(var(--lane-size) / 2);
+  border:3px dashed var(--track);border-radius:22px;opacity:.55;pointer-events:none;
+}
+.photo{
+  position:absolute;inset:var(--lane-size);
+  border-radius:18px;overflow:hidden;background:var(--soft);
+  display:grid;place-items:center;
+}
+.photo .bg{
+  position:absolute;inset:-24px;background-size:cover;background-position:center;
+  filter:blur(20px) saturate(1.2);opacity:0;transition:opacity .4s;
+}
+.photo img{
+  position:relative;max-width:100%;max-height:100%;object-fit:contain;
+  opacity:0;transition:opacity .4s;display:block;
+}
+.hint{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  padding:18px;font-size:1.2rem;font-weight:500;line-height:1.35;
+}
+.hint b{font-size:2.2rem;display:block;margin-bottom:6px}
+.animal{
+  position:absolute;left:0;top:0;font-size:36px;line-height:1;
+  will-change:transform;user-select:none;pointer-events:none;
+}
+.marquee{width:100%;overflow:hidden;white-space:nowrap;font-size:2.3rem;font-weight:800;line-height:1.2;color:var(--accent)}
+.marquee-in{display:flex;width:max-content;animation:run 18s linear infinite;animation-play-state:paused}
+body.on .marquee-in{animation-play-state:running}
+.marquee-in>div{display:flex}
+.marquee-in span{padding-right:.7em}
+@keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee-in{animation:none}}
+.animal{z-index:2}
+.led{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.3;pointer-events:none;z-index:1;transition:opacity .12s,box-shadow .12s}
+.led.lit{opacity:1;box-shadow:0 0 8px 3px var(--c)}
+@keyframes glow{from{filter:hue-rotate(0deg) drop-shadow(0 0 7px currentColor)}to{filter:hue-rotate(360deg) drop-shadow(0 0 7px currentColor)}}
+body.on .marquee{animation:glow 4s linear infinite}
+@media (prefers-reduced-motion:reduce){body.on .marquee{animation:none}}
+.bar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+button,.pick{
+  font:inherit;font-weight:800;font-size:1.1rem;
+  min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.pick{background:var(--soft);color:var(--ink);box-shadow:0 4px 12px var(--shadow)}
+#play{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px var(--shadow)}
+#play:disabled{opacity:.5;cursor:default}
+button:focus-visible,.pick:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.count{font-size:1rem;min-height:1.4em;opacity:.85}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="marquee" aria-label="Em Mây chào cô chú"><div class="marquee-in" aria-hidden="true"><div><span>Em Mây chào cô chú ☁️</span><span>Em Mây chào cô chú ☁️</span><span>Em Mây chào cô chú ☁️</span></div><div><span>Em Mây chào cô chú ☁️</span><span>Em Mây chào cô chú ☁️</span><span>Em Mây chào cô chú ☁️</span></div></div></div>
+<audio id="bgm" src="music/nhac.mp3" loop preload="auto"></audio>
+<div class="stage" id="stage">
+  <div class="track"></div>
+  <div class="photo">
+    <div class="bg" id="bg"></div>
+    <img id="img" alt="Ảnh của bé">
+    <div class="hint" id="hint"><div><b>🐾</b>Chọn ảnh của bé<br>rồi nhấn Phát</div></div>
+  </div>
+</div>
+<div class="count" id="count"></div>
+<div class="bar">
+  <label class="pick">📷 Chọn ảnh<input type="file" id="file" accept="image/*" multiple></label>
+  <button id="play" disabled>▶ Phát</button>
+</div>
+
+<script>
+(function(){
+  var ANIMALS=['🐶','🐱','🐰','🐻','🐼','🐥','🦊','🐸'];
+  var LANE=56, SIZE=36, SPEED=80, SLIDE_MS=3500;
+  var stage=document.getElementById('stage');
+  var img=document.getElementById('img'), bg=document.getElementById('bg');
+  var hint=document.getElementById('hint'), count=document.getElementById('count');
+  var bgm=document.getElementById('bgm');
+  var playBtn=document.getElementById('play'), fileIn=document.getElementById('file');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stage.style.setProperty('--lane-size',LANE+'px');
+
+  var els=ANIMALS.map(function(a){
+    var e=document.createElement('div');e.className='animal';e.textContent=a;
+    stage.appendChild(e);return e;
+  });
+
+  var PRELOAD=["photos/01.jpg","photos/02.jpg","photos/03.jpg","photos/04.jpg","photos/05.jpg","photos/06.jpg","photos/07.jpg","photos/08.jpg","photos/09.jpg","photos/10.jpg","photos/11.jpg","photos/12.jpg","photos/13.jpg","photos/14.jpg","photos/15.jpg","photos/16.jpg","photos/17.jpg","photos/18.jpg"];
+  var photos=[],idx=0,playing=false,timer=null,offset=0,lastTs=0;
+  var LEDC=['#ff3b6b','#ffd400','#2ee6a6','#3aa0ff','#c35bff'],LEDS=[],ledW=0,ledH=0,INS=9,lastStep=-1,lastPlay=null;
+  function buildLeds(){
+    LEDS.forEach(function(l){l.remove()});LEDS=[];
+    ledW=stage.clientWidth;ledH=stage.clientHeight;
+    var w=ledW-2*INS,h=ledH-2*INS,P=2*(w+h),n=Math.round(P/24),step=P/n;
+    for(var i=0;i<n;i++){
+      var s=i*step,x,y;
+      if(s<w){x=INS+s;y=INS}
+      else if(s<w+h){x=INS+w;y=INS+(s-w)}
+      else if(s<2*w+h){x=INS+w-(s-w-h);y=INS+h}
+      else{x=INS;y=INS+h-(s-2*w-h)}
+      var d=document.createElement('div');d.className='led';
+      d.style.setProperty('--c',LEDC[i%LEDC.length]);
+      d.style.transform='translate('+(x-5)+'px,'+(y-5)+'px)';
+      stage.appendChild(d);LEDS.push(d);
+    }
+  }
+  function leds(ts){
+    if(stage.clientWidth!==ledW||stage.clientHeight!==ledH){buildLeds();lastStep=-1}
+    var st=playing?Math.floor(ts/140):0;
+    if(st===lastStep&&playing===lastPlay)return;
+    lastStep=st;lastPlay=playing;
+    for(var i=0;i<LEDS.length;i++){
+      LEDS[i].classList.toggle('lit',playing?((i+st)%5<2):true);
+    }
+  }
+
+  function place(ts){
+    var W=stage.clientWidth,H=stage.clientHeight,half=LANE/2;
+    var w=W-LANE,h=H-LANE,P=2*(w+h);
+    for(var i=0;i<els.length;i++){
+      var s=((offset+i*P/els.length)%P+P)%P,x,y,dir;
+      if(s<w){x=half+s;y=half;dir=1}
+      else if(s<w+h){x=half+w;y=half+(s-w);dir=1}
+      else if(s<2*w+h){x=half+w-(s-w-h);y=half+h;dir=-1}
+      else{x=half;y=half+h-(s-2*w-h);dir=-1}
+      var bob=(playing&&!reduce)?Math.sin(ts/90+i*1.7)*4:0;
+      var tilt=(playing&&!reduce)?Math.sin(ts/90+i*1.7)*8:0;
+      els[i].style.transform='translate('+(x-SIZE/2)+'px,'+(y-SIZE/2+bob)+'px) rotate('+tilt+'deg) scaleX('+(dir===1?-1:1)+')';
+    }
+  }
+  function loop(ts){
+    if(playing&&lastTs){offset+=SPEED*(ts-lastTs)/1000}
+    lastTs=ts;place(ts);leds(ts);requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function show(i){
+    img.style.opacity=0;bg.style.opacity=0;
+    setTimeout(function(){
+      img.src=photos[i];bg.style.backgroundImage='url("'+photos[i]+'")';
+      img.style.opacity=1;bg.style.opacity=.7;
+    },350);
+    count.textContent='Ảnh '+(i+1)+'/'+photos.length;
+  }
+  function next(){idx=(idx+1)%photos.length;show(idx)}
+
+  function play(){
+    if(!photos.length)return;
+    playing=true;hint.style.display='none';document.body.classList.add('on');
+    playBtn.textContent='⏸ Tạm dừng';
+    show(idx);
+    try{var pr=bgm.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
+    timer=setInterval(next,SLIDE_MS);
+  }
+  function pause(){
+    playing=false;clearInterval(timer);document.body.classList.remove('on');
+    playBtn.textContent='▶ Phát';
+    try{bgm.pause()}catch(e){}
+  }
+  playBtn.addEventListener('click',function(){playing?pause():play()});
+
+  fileIn.addEventListener('change',function(){
+    var files=Array.prototype.filter.call(fileIn.files,function(f){return /^image\//.test(f.type)});
+    if(!files.length)return;
+    pause();
+    photos.forEach(function(u){URL.revokeObjectURL(u)});
+    photos=files.map(function(f){return URL.createObjectURL(f)});
+    idx=0;
+    img.style.opacity=0;bg.style.opacity=0;
+    hint.style.display='grid';
+    hint.firstChild.innerHTML='<b>🎉</b>Đã chọn '+photos.length+' ảnh<br>nhấn Phát để xem';
+    count.textContent='';
+    playBtn.disabled=false;
+  });
+  if(PRELOAD.length){
+    photos=PRELOAD.slice();idx=0;
+    hint.style.display='none';
+    img.src=photos[0];img.style.opacity=1;
+    bg.style.backgroundImage='url(\"'+photos[0]+'\")';bg.style.opacity=.7;
+    count.textContent='Ảnh 1/'+photos.length;
+    playBtn.disabled=false;
+  }
+})();
+</script>
+</body>
+</html>

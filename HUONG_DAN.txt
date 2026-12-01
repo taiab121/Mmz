@@ -1,0 +1,7 @@
+1. Tao tai khoan GitHub (mien phi) va tao repo moi (Private cung duoc).
+2. Bam "uploading an existing file", keo THA TOAN BO noi dung thu muc nay
+   (www, .github, package.json, capacitor.config.json) vao roi Commit.
+   Luu y: thu muc .github phai duoc tai len du la thu muc an.
+3. Vao tab Actions -> "Build APK" -> doi khoang 5 phut cho den khi co dau xanh.
+4. Mo lan chay do -> muc Artifacts -> tai "Album-cua-be-apk" (file zip), giai nen ra app-debug.apk.
+5. Chep APK vao dien thoai Android, mo len va cai (cho phep "Cai ung dung tu nguon khac" neu may hoi).
