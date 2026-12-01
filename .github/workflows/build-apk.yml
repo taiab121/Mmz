@@ -15,11 +15,9 @@ jobs:
       - name: Sap xep file
         run: |
           mkdir -p www/photos www/music assets
-
           mv *.jpg www/photos/ 2>/dev/null || true
           mv index.html www/
           mv nhac.mp3 www/music/
-          mv icon.png assets/icon.png
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -34,6 +32,12 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Install Capacitor Assets
+        run: npm install --save-dev @capacitor/assets
+
+      - name: Generate Android Icons
+        run: npx @capacitor/assets generate --android
 
       - name: Add Android platform
         run: npx cap add android
